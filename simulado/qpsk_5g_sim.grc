@@ -1,0 +1,1647 @@
+options:
+  parameters:
+    author: ''
+    catch_exceptions: 'True'
+    category: '[GRC Hier Blocks]'
+    cmake_opt: ''
+    comment: ''
+    copyright: ''
+    description: "Enlace QPSK com c\xF3digo polar (5G NR) e medidor de BLER por numera\xE7\
+      \xE3o de quadros. Convertido do qpsk_5g_hw.py. O n\xFAmero do quadro sai do\
+      \ bloco Contador e \xE9 inserido na frente dos dados (n\xE3o sobrescreve nada)."
+    gen_cmake: 'On'
+    gen_linking: dynamic
+    generate_options: qt_gui
+    hier_block_src_path: '.:'
+    id: qpsk_5g_sim
+    max_nouts: '0'
+    output_language: python
+    placement: (0,0)
+    qt_qss_theme: ''
+    realtime_scheduling: ''
+    run: 'True'
+    run_command: '{python} -u {filename}'
+    run_options: prompt
+    sizing_mode: fixed
+    thread_safe_setters: ''
+    title: "QPSK - 5G (TX HackRF + RX RTL-SDR), n\xFAmero do quadro inserido (Contador)"
+    window_size: (1000,1000)
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [8, 8]
+    rotation: 0
+    state: enabled
+
+blocks:
+- name: K
+  id: variable
+  parameters:
+    comment: "Bits de informa\xE7\xE3o por bloco\n(inclui o CRC-32)"
+    value: defs.calcular_K(R, N, bits_numero)
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [152, 384.0]
+    rotation: 0
+    state: enabled
+- name: PC_dec
+  id: variable_polar_decoder_sc_def
+  parameters:
+    block_size: N
+    comment: ''
+    dim1: '1'
+    dim2: '4'
+    frozen_bit_positions: frozen_pos
+    frozen_bit_values: frozen_val
+    ndim: '0'
+    num_info_bits: K
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1152, 392.0]
+    rotation: 0
+    state: enabled
+- name: PC_enc
+  id: variable_polar_encoder_def
+  parameters:
+    block_size: N
+    comment: ''
+    dim1: '1'
+    dim2: '4'
+    frozen_bit_positions: frozen_pos
+    frozen_bit_values: frozen_val
+    is_packed: 'False'
+    ndim: '0'
+    num_info_bits: K
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [968, 384.0]
+    rotation: 0
+    state: enabled
+- name: RelSeq
+  id: variable
+  parameters:
+    comment: "Sequ\xEAncia de confiabilidade (5G NR)"
+    value: np.array([0, 1, 2, 4, 8, 16, 32, 3, 5, 64, 9, 6, 17, 10, 18, 128, 12, 33,
+      65, 20, 256, 34, 24, 36, 7, 129, 66, 512, 11, 40, 68, 130, 19, 13, 48, 14, 72,
+      257, 21, 132, 35, 258, 26, 513, 80, 37, 25, 22, 136, 260, 264, 38, 514, 96,
+      67, 41, 144, 28, 69, 42, 516, 49, 74, 272, 160, 520, 288, 528, 192, 544, 70,
+      44, 131, 81, 50, 73, 15, 320, 133, 52, 23, 134, 384, 76, 137, 82, 56, 27, 97,
+      39, 259, 84, 138, 145, 261, 29, 43, 98, 515, 88, 140, 30, 146, 71, 262, 265,
+      161, 576, 45, 100, 640, 51, 148, 46, 75, 266, 273, 517, 104, 162, 53, 193, 152,
+      77, 164, 768, 268, 274, 518, 54, 83, 57, 521, 112, 135, 78, 289, 194, 85, 276,
+      522, 58, 168, 139, 99, 86, 60, 280, 89, 290, 529, 524, 196, 141, 101, 147, 176,
+      142, 530, 321, 31, 200, 90, 545, 292, 322, 532, 263, 149, 102, 105, 304, 296,
+      163, 92, 47, 267, 385, 546, 324, 208, 386, 150, 153, 165, 106, 55, 328, 536,
+      577, 548, 113, 154, 79, 269, 108, 578, 224, 166, 519, 552, 195, 270, 641, 523,
+      275, 580, 291, 59, 169, 560, 114, 277, 156, 87, 197, 116, 170, 61, 531, 525,
+      642, 281, 278, 526, 177, 293, 388, 91, 584, 769, 198, 172, 120, 201, 336, 62,
+      282, 143, 103, 178, 294, 93, 644, 202, 592, 323, 392, 297, 770, 107, 180, 151,
+      209, 284, 648, 94, 204, 298, 400, 608, 352, 325, 533, 155, 210, 305, 547, 300,
+      109, 184, 534, 537, 115, 167, 225, 326, 306, 772, 157, 656, 329, 110, 117, 212,
+      171, 776, 330, 226, 549, 538, 387, 308, 216, 416, 271, 279, 158, 337, 550, 672,
+      118, 332, 579, 540, 389, 173, 121, 553, 199, 784, 179, 228, 338, 312, 704, 390,
+      174, 554, 581, 393, 283, 122, 448, 353, 561, 203, 63, 340, 394, 527, 582, 556,
+      181, 295, 285, 232, 124, 205, 182, 643, 562, 286, 585, 299, 354, 211, 401, 185,
+      396, 344, 586, 645, 593, 535, 240, 206, 95, 327, 564, 800, 402, 356, 307, 301,
+      417, 213, 568, 832, 588, 186, 646, 404, 227, 896, 594, 418, 302, 649, 771, 360,
+      539, 111, 331, 214, 309, 188, 449, 217, 408, 609, 596, 551, 650, 229, 159, 420,
+      310, 541, 773, 610, 657, 333, 119, 600, 339, 218, 368, 652, 230, 391, 313, 450,
+      542, 334, 233, 555, 774, 175, 123, 658, 612, 341, 777, 220, 314, 424, 395, 673,
+      583, 355, 287, 183, 234, 125, 557, 660, 616, 342, 316, 241, 778, 563, 345, 452,
+      397, 403, 207, 674, 558, 785, 432, 357, 187, 236, 664, 624, 587, 780, 705, 126,
+      242, 565, 398, 346, 456, 358, 405, 303, 569, 244, 595, 189, 566, 676, 361, 706,
+      589, 215, 786, 647, 348, 419, 406, 464, 680, 801, 362, 590, 409, 570, 788, 597,
+      572, 219, 311, 708, 598, 601, 651, 421, 792, 802, 611, 602, 410, 231, 688, 653,
+      248, 369, 190, 364, 654, 659, 335, 480, 315, 221, 370, 613, 422, 425, 451, 614,
+      543, 235, 412, 343, 372, 775, 317, 222, 426, 453, 237, 559, 833, 804, 712, 834,
+      661, 808, 779, 617, 604, 433, 720, 816, 836, 347, 897, 243, 662, 454, 318, 675,
+      618, 898, 781, 376, 428, 665, 736, 567, 840, 625, 238, 359, 457, 399, 787, 591,
+      678, 434, 677, 349, 245, 458, 666, 620, 363, 127, 191, 782, 407, 436, 626, 571,
+      465, 681, 246, 707, 350, 599, 668, 790, 460, 249, 682, 573, 411, 803, 789, 709,
+      365, 440, 628, 689, 374, 423, 466, 793, 250, 371, 481, 574, 413, 603, 366, 468,
+      655, 900, 805, 615, 684, 710, 429, 794, 252, 373, 605, 848, 690, 713, 632, 482,
+      806, 427, 904, 414, 223, 663, 692, 835, 619, 472, 455, 796, 809, 714, 721, 837,
+      716, 864, 810, 606, 912, 722, 696, 377, 435, 817, 319, 621, 812, 484, 430, 838,
+      667, 488, 239, 378, 459, 622, 627, 437, 380, 818, 461, 496, 669, 679, 724, 841,
+      629, 351, 467, 438, 737, 251, 462, 442, 441, 469, 247, 683, 842, 738, 899, 670,
+      783, 849, 820, 728, 928, 791, 367, 901, 630, 685, 844, 633, 711, 253, 691, 824,
+      902, 686, 740, 850, 375, 444, 470, 483, 415, 485, 905, 795, 473, 634, 744, 852,
+      960, 865, 693, 797, 906, 715, 807, 474, 636, 694, 254, 717, 575, 913, 798, 811,
+      379, 697, 431, 607, 489, 866, 723, 486, 908, 718, 813, 476, 856, 839, 725, 698,
+      914, 752, 868, 819, 814, 439, 929, 490, 623, 671, 739, 916, 463, 843, 381, 497,
+      930, 821, 726, 961, 872, 492, 631, 729, 700, 443, 741, 845, 920, 382, 822, 851,
+      730, 498, 880, 742, 445, 471, 635, 932, 687, 903, 825, 500, 846, 745, 826, 732,
+      446, 962, 936, 475, 853, 867, 637, 907, 487, 695, 746, 828, 753, 854, 857, 504,
+      799, 255, 964, 909, 719, 477, 915, 638, 748, 944, 869, 491, 699, 754, 858, 478,
+      968, 383, 910, 815, 976, 870, 917, 727, 493, 873, 701, 931, 756, 860, 499, 731,
+      823, 922, 874, 918, 502, 933, 743, 760, 881, 494, 702, 921, 501, 876, 847, 992,
+      447, 733, 827, 934, 882, 937, 963, 747, 505, 855, 924, 734, 829, 965, 938, 884,
+      506, 749, 945, 966, 755, 859, 940, 830, 911, 871, 639, 888, 479, 946, 750, 969,
+      508, 861, 757, 970, 919, 875, 862, 758, 948, 977, 923, 972, 761, 877, 952, 495,
+      703, 935, 978, 883, 762, 503, 925, 878, 735, 993, 885, 939, 994, 980, 926, 764,
+      941, 967, 886, 831, 947, 507, 889, 984, 751, 942, 996, 971, 890, 509, 949, 973,
+      1000, 892, 950, 863, 759, 1008, 510, 979, 953, 763, 974, 954, 879, 981, 982,
+      927, 995, 765, 956, 887, 985, 997, 986, 943, 891, 998, 766, 511, 988, 1001,
+      951, 1002, 893, 975, 894, 1009, 955, 1004, 1010, 957, 983, 958, 987, 1012, 999,
+      1016, 767, 989, 1003, 990, 1005, 959, 1011, 1013, 895, 1006, 1014, 1017, 1018,
+      991, 1020, 1007, 1015, 1019, 1021, 1022, 1023])
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [400, 384.0]
+    rotation: 0
+    state: enabled
+- name: access_code
+  id: variable
+  parameters:
+    comment: ''
+    value: defs.bits_do_hex(access_code_hex)
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [224, 560.0]
+    rotation: 0
+    state: enabled
+- name: access_code_hex
+  id: variable
+  parameters:
+    comment: "Access code de 160 bits (20 bytes).\nPara trocar, troque s\xF3 aqui."
+    value: '''8886F500DD8000B32D37E0DE9F387398A1D15D68'''
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [8, 560]
+    rotation: 0
+    state: enabled
+- name: baud_rate
+  id: variable
+  parameters:
+    comment: ''
+    value: bit_rate / 2
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [824, 248.0]
+    rotation: 0
+    state: enabled
+- name: baud_rate_probe
+  id: variable_function_probe
+  parameters:
+    block_id: blocks_probe_rate_0
+    comment: ''
+    function_args: ''
+    function_name: rate
+    poll_rate: '2'
+    value: '0'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [344, 1024.0]
+    rotation: 0
+    state: enabled
+- name: bit_rate
+  id: variable
+  parameters:
+    comment: ''
+    value: 800e3
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [712, 248.0]
+    rotation: 0
+    state: enabled
+- name: bits_dados
+  id: variable
+  parameters:
+    comment: "Bits \xFAteis por quadro"
+    value: K - defs.CRC_BITS
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [288, 384.0]
+    rotation: 0
+    state: enabled
+- name: bits_numero
+  id: variable
+  parameters:
+    comment: "N\xFAmero do quadro, no in\xEDcio\ndos dados de cada quadro"
+    value: '32'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [8, 384]
+    rotation: 0
+    state: enabled
+- name: bler_probe
+  id: variable_function_probe
+  parameters:
+    block_id: epy_block_1
+    comment: ''
+    function_args: ''
+    function_name: resumo
+    poll_rate: '2'
+    value: '''aguardando quadros...'''
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [8, 1024.0]
+    rotation: 0
+    state: enabled
+- name: freq
+  id: variable
+  parameters:
+    comment: ''
+    value: '670000000'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [32, 872.0]
+    rotation: 0
+    state: enabled
+- name: frozen_pos
+  id: variable
+  parameters:
+    comment: ''
+    value: np.sort(RelSeq[RelSeq < N][:N-K])
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [576, 384.0]
+    rotation: 0
+    state: enabled
+- name: frozen_val
+  id: variable
+  parameters:
+    comment: ''
+    value: np.zeros(N-K, dtype=int)
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [760, 384.0]
+    rotation: 0
+    state: enabled
+- name: iftxgain
+  id: variable_qtgui_range
+  parameters:
+    comment: ''
+    gui_hint: 2, 0, 1, 2
+    label: Ganho IF do TX (dB)
+    min_len: '200'
+    orient: QtCore.Qt.Horizontal
+    rangeType: float
+    start: '0'
+    step: '1'
+    stop: '47'
+    value: '40'
+    widget: counter_slider
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [336, 856.0]
+    rotation: 0
+    state: enabled
+- name: info_codigo
+  id: variable_qtgui_label
+  parameters:
+    comment: ''
+    formatter: None
+    gui_hint: 4, 0, 1, 2
+    label: "C\xF3digo"
+    type: string
+    value: defs.descrever_codigo(N, K, bits_dados, bit_rate, sync_len)
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [688, 880.0]
+    rotation: 0
+    state: enabled
+- name: limiar_ac
+  id: variable
+  parameters:
+    comment: "Limiar da correla\xE7\xE3o normalizada\n(1,0 = casamento perfeito)"
+    value: '0.6'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [552, 560.0]
+    rotation: 0
+    state: enabled
+- name: noise_v
+  id: variable
+  parameters:
+    comment: ''
+    value: '50'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [520, 1728.0]
+    rotation: 0
+    state: enabled
+- name: qpsk
+  id: variable_constellation
+  parameters:
+    comment: ''
+    const_points: '[-1-1j, -1+1j, 1+1j, 1-1j]'
+    dims: '1'
+    normalization: digital.constellation.AMPLITUDE_NORMALIZATION
+    npwr: '1.0'
+    precision: '8'
+    rot_sym: '4'
+    soft_dec_lut: None
+    sym_map: '[0, 1, 3, 2]'
+    type: qpsk
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [704, 552.0]
+    rotation: 0
+    state: enabled
+- name: rfrxgain
+  id: variable_qtgui_range
+  parameters:
+    comment: ''
+    gui_hint: 3, 0, 1, 2
+    label: Ganho RF do RX (dB)
+    min_len: '200'
+    orient: QtCore.Qt.Horizontal
+    rangeType: float
+    start: '0'
+    step: '1'
+    stop: '49.6'
+    value: '3.7'
+    widget: counter_slider
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [512, 856.0]
+    rotation: 0
+    state: enabled
+- name: rftxgain
+  id: variable_qtgui_range
+  parameters:
+    comment: ''
+    gui_hint: 1, 0, 1, 2
+    label: 'Ganho RF do TX (amplificador do HackRF: 0 ou 14 dB)'
+    min_len: '200'
+    orient: QtCore.Qt.Horizontal
+    rangeType: float
+    start: '0'
+    step: '14'
+    stop: '14'
+    value: '0'
+    widget: counter_slider
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [160, 856.0]
+    rotation: 0
+    state: enabled
+- name: rotulo_amostras
+  id: variable_qtgui_label
+  parameters:
+    comment: ''
+    formatter: 'lambda x: f''{x:,.0f} amostras/s'''
+    gui_hint: 8, 0, 1, 2
+    label: Amostras do RTL-SDR
+    type: real
+    value: samp_rate_probe
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1368, 880.0]
+    rotation: 0
+    state: enabled
+- name: rotulo_baud
+  id: variable_qtgui_label
+  parameters:
+    comment: ''
+    formatter: 'lambda x: f''{x:,.0f} baud'''
+    gui_hint: 7, 0, 1, 2
+    label: Baudrate
+    type: real
+    value: baud_rate_probe
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1224, 880.0]
+    rotation: 0
+    state: enabled
+- name: rotulo_bler
+  id: variable_qtgui_label
+  parameters:
+    comment: ''
+    formatter: None
+    gui_hint: 5, 0, 1, 1
+    label: BLER
+    type: string
+    value: bler_probe
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [872, 880.0]
+    rotation: 0
+    state: enabled
+- name: rotulo_vazao
+  id: variable_qtgui_label
+  parameters:
+    comment: ''
+    formatter: 'lambda x: f''{x:,.0f} bit/s'''
+    gui_hint: 6, 0, 1, 2
+    label: "Vaz\xE3o"
+    type: real
+    value: vazao_probe
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1072, 880.0]
+    rotation: 0
+    state: enabled
+- name: rx_rrc_taps
+  id: variable_rrc_filter_taps
+  parameters:
+    alpha: '0.25'
+    comment: ''
+    gain: rx_sps
+    ntaps: 11*rx_sps
+    samp_rate: rx_samp_rate
+    sym_rate: baud_rate
+    value: ''
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1064, 552.0]
+    rotation: 0
+    state: enabled
+- name: rx_samp_rate
+  id: variable
+  parameters:
+    comment: ''
+    value: baud_rate * rx_sps
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1272, 248.0]
+    rotation: 0
+    state: enabled
+- name: rx_sps
+  id: variable
+  parameters:
+    comment: ''
+    value: '6'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1048, 248.0]
+    rotation: 0
+    state: enabled
+- name: rx_taps
+  id: variable
+  parameters:
+    comment: ''
+    value: np.array(rx_rrc_taps)
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1408, 584.0]
+    rotation: 0
+    state: enabled
+- name: samp_rate_probe
+  id: variable_function_probe
+  parameters:
+    block_id: blocks_probe_rate_0_0
+    comment: ''
+    function_args: ''
+    function_name: rate
+    poll_rate: '2'
+    value: '0'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [528, 1024.0]
+    rotation: 0
+    state: enabled
+- name: sync_len
+  id: variable
+  parameters:
+    comment: ''
+    value: len(access_code)
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [432, 560.0]
+    rotation: 0
+    state: enabled
+- name: tx_rrc_taps
+  id: variable_rrc_filter_taps
+  parameters:
+    alpha: '0.25'
+    comment: ''
+    gain: tx_sps
+    ntaps: 11*tx_sps
+    samp_rate: tx_samp_rate
+    sym_rate: baud_rate
+    value: ''
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [888, 552.0]
+    rotation: 0
+    state: enabled
+- name: tx_samp_rate
+  id: variable
+  parameters:
+    comment: ''
+    value: baud_rate * tx_sps
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1152, 248.0]
+    rotation: 0
+    state: enabled
+- name: tx_sps
+  id: variable
+  parameters:
+    comment: ''
+    value: '24'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [944, 248.0]
+    rotation: 0
+    state: enabled
+- name: tx_taps
+  id: variable
+  parameters:
+    comment: ''
+    value: np.array(tx_rrc_taps)
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1240, 584.0]
+    rotation: 0
+    state: enabled
+- name: vazao_probe
+  id: variable_function_probe
+  parameters:
+    block_id: blocks_probe_rate_0_1
+    comment: ''
+    function_args: ''
+    function_name: rate
+    poll_rate: '2'
+    value: '0'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [168, 1024.0]
+    rotation: 0
+    state: enabled
+- name: N
+  id: parameter
+  parameters:
+    alias: ''
+    comment: ''
+    hide: none
+    label: "Bits codificados por bloco N (pot\xEAncia de 2 at\xE9 1024)"
+    short_id: ''
+    type: intx
+    value: '1024'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [168, 232.0]
+    rotation: 0
+    state: enabled
+- name: R
+  id: parameter
+  parameters:
+    alias: ''
+    comment: Igual no TX e no RX
+    hide: none
+    label: "Taxa do c\xF3digo R = K/N (ex.: 1/2, 0.1, 1/3)"
+    short_id: ''
+    type: str
+    value: '''1/2'''
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [8, 232]
+    rotation: 0
+    state: enabled
+- name: analog_agc_xx_0
+  id: analog_agc_xx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    gain: '1.0'
+    max_gain: 1e3
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    rate: 1e-6
+    reference: '1.0'
+    type: complex
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [392, 2392.0]
+    rotation: 0
+    state: enabled
+- name: analog_random_uniform_source_x_0
+  id: analog_random_uniform_source_x
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    maximum: '256'
+    maxoutbuf: '0'
+    minimum: '0'
+    minoutbuf: '0'
+    seed: '42'
+    type: byte
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [32, 1488.0]
+    rotation: 0
+    state: enabled
+- name: blocks_multiply_const_vxx_0
+  id: blocks_multiply_const_vxx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    const: '0.5'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    type: complex
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [784, 2368.0]
+    rotation: 0
+    state: enabled
+- name: blocks_multiply_const_vxx_1
+  id: blocks_multiply_const_vxx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    const: 10**((rftxgain + iftxgain)/20)
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    type: complex
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1936, 1472.0]
+    rotation: 0
+    state: enabled
+- name: blocks_multiply_const_vxx_2
+  id: blocks_multiply_const_vxx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    const: 10**(rfrxgain/20)
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    type: complex
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [336, 1864.0]
+    rotation: 0
+    state: enabled
+- name: blocks_pack_k_bits_bb_1
+  id: blocks_pack_k_bits_bb
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    k: '2'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1288, 1472.0]
+    rotation: 0
+    state: enabled
+- name: blocks_probe_rate_0
+  id: blocks_probe_rate
+  parameters:
+    affinity: ''
+    alias: ''
+    alpha: '0.15'
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    mintime: '500.0'
+    name: '"baud rate"'
+    type: complex
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1192, 2232.0]
+    rotation: 0
+    state: enabled
+- name: blocks_probe_rate_0_0
+  id: blocks_probe_rate
+  parameters:
+    affinity: ''
+    alias: ''
+    alpha: '0.15'
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    mintime: '500.0'
+    name: '"samp rate (rtl)"'
+    type: complex
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [200, 2312.0]
+    rotation: 0
+    state: enabled
+- name: blocks_probe_rate_0_1
+  id: blocks_probe_rate
+  parameters:
+    affinity: ''
+    alias: ''
+    alpha: '0.15'
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    mintime: '500.0'
+    name: "\"vaz\xE3o\""
+    type: byte
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [2056, 2240.0]
+    rotation: 0
+    state: enabled
+- name: blocks_stream_mux_0
+  id: blocks_stream_mux
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: "Quadro = access code\n+ palavra-c\xF3digo (N bits)"
+    lengths: (sync_len, N)
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    num_inputs: '2'
+    type: byte
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1128, 1464.0]
+    rotation: 0
+    state: enabled
+- name: blocks_stream_mux_1
+  id: blocks_stream_mux
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: "Dados do quadro = n\xFAmero (32 bits)\n+ dados aleat\xF3rios (bits_dados\
+      \ \u2212 32)"
+    lengths: (bits_numero, bits_dados - bits_numero)
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    num_inputs: '2'
+    type: byte
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [376, 1480]
+    rotation: 0
+    state: enabled
+- name: blocks_stream_to_tagged_stream_0
+  id: blocks_stream_to_tagged_stream
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    len_tag_key: '"quadro"'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    packet_len: bits_dados
+    type: byte
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [520, 1480.0]
+    rotation: 0
+    state: enabled
+- name: blocks_throttle2_1
+  id: blocks_throttle2
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    ignoretag: 'True'
+    limit: auto
+    maximum: '0.1'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    samples_per_second: rx_samp_rate
+    type: complex
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1784, 1464.0]
+    rotation: 0
+    state: enabled
+- name: blocks_unpack_k_bits_bb_0
+  id: blocks_unpack_k_bits_bb
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    k: '8'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [224, 1504]
+    rotation: 0
+    state: enabled
+- name: blocks_unpack_k_bits_bb_0_0
+  id: blocks_unpack_k_bits_bb
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    k: '8'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [936, 1392.0]
+    rotation: 0
+    state: enabled
+- name: blocks_vector_source_x_0
+  id: blocks_vector_source_x
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    repeat: 'True'
+    tags: '[]'
+    type: byte
+    vector: list(bytes.fromhex(access_code_hex))
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [704, 1376.0]
+    rotation: 0
+    state: enabled
+- name: channels_channel_model_0
+  id: channels_channel_model
+  parameters:
+    affinity: ''
+    alias: ''
+    block_tags: 'False'
+    comment: ''
+    epsilon: '1.00001'
+    freq_offset: '0.0001'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    noise_voltage: noise_v
+    seed: '42'
+    taps: '1.0'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [488, 1824.0]
+    rotation: 0
+    state: enabled
+- name: defs
+  id: epy_module
+  parameters:
+    alias: ''
+    comment: "Fun\xE7\xF5es auxiliares:\ncalcular_K confere N e K"
+    source_code: "\"\"\"\nConstantes e fun\xE7\xF5es auxiliares do flowgraph (as mesmas\
+      \ do qpsk_5g_hw.py).\n\nAs vari\xE1veis do flowgraph usam:\n  defs.calcular_K(R,\
+      \ N, bits_numero): K = round(R*N), conferindo N e K;\n  defs.bits_do_hex(hex):\
+      \ access code em hexadecimal -> string de bits (MSB primeiro);\n  defs.descrever_codigo(...):\
+      \ texto do r\xF3tulo 'C\xF3digo' da janela.\n\"\"\"\n\nCRC_BITS = 32    # CRC-32\
+      \ anexado a cada quadro (faz parte dos K bits de informa\xE7\xE3o)\nN_MAX =\
+      \ 1024     # tamanho da sequ\xEAncia de confiabilidade RelSeq (5G NR)\n\n\n\
+      def fracao(texto):\n    \"\"\"Aceita '0.5', '1/2' ou um n\xFAmero.\"\"\"\n \
+      \   if isinstance(texto, (int, float)):\n        return float(texto)\n    try:\n\
+      \        if '/' in texto:\n            num, den = texto.split('/')\n       \
+      \     return float(num) / float(den)\n        return float(texto)\n    except\
+      \ (ValueError, ZeroDivisionError):\n        raise ValueError(f'taxa inv\xE1\
+      lida: {texto!r} (use 0.5 ou 1/2)')\n\n\ndef validar_codigo(N, K, bits_numero=32):\n\
+      \    \"\"\"Confere se (N, K) funciona neste fluxo; levanta ValueError se n\xE3\
+      o.\"\"\"\n    N, K = int(N), int(K)\n    if N <= 0 or N > N_MAX or N & (N -\
+      \ 1):\n        raise ValueError(f'N = {N} inv\xE1lido: use pot\xEAncia de 2\
+      \ at\xE9 {N_MAX}')\n    k_min = CRC_BITS + bits_numero    # CRC-32 + n\xFAmero\
+      \ do quadro precisam caber\n    if not k_min <= K < N:\n        raise ValueError(f'K\
+      \ = {K} inv\xE1lido para N = {N}: use {k_min} <= K <= {N - 1} '\n          \
+      \               f'(R entre {k_min / N:.3f} e {(N - 1) / N:.3f})')\n\n\ndef calcular_K(R,\
+      \ N, bits_numero=32):\n    \"\"\"K = round(R*N) para a taxa R ('1/2', '0.1',\
+      \ ...), conferido com validar_codigo.\"\"\"\n    K = round(fracao(R) * int(N))\n\
+      \    validar_codigo(N, K, bits_numero)\n    return K\n\n\ndef descrever_codigo(N,\
+      \ K, bits_dados, bit_rate, sync_len):\n    \"\"\"Texto do r\xF3tulo 'C\xF3digo'\
+      \ da janela.\"\"\"\n    vazao = bit_rate * bits_dados / (N + sync_len)\n   \
+      \ return (f'N = {N}, K = {K}, R = {K / N:.3f}, {bits_dados} bits \xFAteis por\
+      \ quadro, '\n            f'vaz\xE3o te\xF3rica {vazao:,.0f} bit/s')\n\n\ndef\
+      \ bits_do_hex(hexa):\n    \"\"\"Access code em hexadecimal -> string de 0s e\
+      \ 1s (MSB primeiro).\"\"\"\n    bits = ''.join(f'{b:08b}' for b in bytes.fromhex(hexa))\n\
+      \    if not bits:\n        raise ValueError('access code vazio')\n    return\
+      \ bits\n"
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [304, 32.0]
+    rotation: 0
+    state: enabled
+- name: digital_constellation_encoder_bc_0
+  id: digital_constellation_encoder_bc
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    constellation: qpsk
+    maxoutbuf: '0'
+    minoutbuf: '0'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1408, 1472.0]
+    rotation: 0
+    state: enabled
+- name: digital_constellation_soft_decoder_cf_0
+  id: digital_constellation_soft_decoder_cf
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    constellation: qpsk
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    npwr: '-1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1184, 2328.0]
+    rotation: 0
+    state: enabled
+- name: digital_costas_loop_cc_0
+  id: digital_costas_loop_cc
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    order: '4'
+    use_snr: 'False'
+    w: 2*np.pi/200
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [936, 2344.0]
+    rotation: 0
+    state: enabled
+- name: digital_crc32_bb_0
+  id: digital_crc32_bb
+  parameters:
+    affinity: ''
+    alias: ''
+    check: 'True'
+    comment: ''
+    lengthtagname: '"quadro"'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    packed: 'False'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1816, 2320.0]
+    rotation: 0
+    state: enabled
+- name: digital_crc32_bb_0_0
+  id: digital_crc32_bb
+  parameters:
+    affinity: ''
+    alias: ''
+    check: 'False'
+    comment: ''
+    lengthtagname: '"quadro"'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    packed: 'False'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [712, 1472.0]
+    rotation: 0
+    state: enabled
+- name: digital_symbol_sync_xx_0
+  id: digital_symbol_sync_xx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    constellation: digital.constellation_bpsk().base()
+    damping: '1.0'
+    loop_bw: '0.045'
+    max_dev: '0.02'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    nfilters: '128'
+    osps: '1'
+    pfb_mf_taps: '[]'
+    resamp_type: digital.IR_MMSE_8TAP
+    sps: rx_sps
+    ted_gain: '1.0'
+    ted_type: digital.TED_GARDNER
+    type: cc
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [520, 2360.0]
+    rotation: 0
+    state: enabled
+- name: epy_block_0_0
+  id: epy_block
+  parameters:
+    _source_code: "\"\"\"\nFind Access Code \u2014 invariante \xE0s quatro ambiguidades\
+      \ de fase da QPSK.\n\"\"\"\nimport numpy as np\nimport pmt\nfrom gnuradio import\
+      \ gr\n\n\nclass blk(gr.basic_block):\n    \"\"\"\n    Find Access Code \u2014\
+      \ invariante \xE0s quatro ambiguidades de fase da QPSK.\n\n    Procura o access\
+      \ code no fluxo de LLRs correlacionando, em paralelo, contra\n    as quatro\
+      \ vers\xF5es do c\xF3digo correspondentes \xE0s rota\xE7\xF5es de 0\xB0, 90\xB0\
+      , 180\xB0 e\n    270\xB0 da constela\xE7\xE3o. Ao encontrar, desfaz a rota\xE7\
+      \xE3o no payload antes de\n    repass\xE1-lo adiante, de modo que o Costas Loop\
+      \ pode travar em qualquer uma\n    das quatro fases sem quebrar o enquadramento.\n\
+      \n    Detalhes:\n      * O quadro sempre come\xE7a num offset par do fluxo (2\
+      \ LLRs por s\xEDmbolo, e\n        access code e payload t\xEAm comprimento par),\
+      \ ent\xE3o s\xF3 os offsets pares\n        s\xE3o testados. Isso corta pela\
+      \ metade as contas e os falsos alarmes, e\n        mant\xE9m o alinhamento ao\
+      \ s\xEDmbolo: tudo que o bloco consome \xE9 par.\n      * A m\xE9trica \xE9\
+      \ normalizada pela soma de |LLR|, ent\xE3o n\xE3o depende da escala\n      \
+      \  dos LLRs. Dentro de um per\xEDodo de quadro vale o MAIOR pico acima do\n\
+      \        limiar (e n\xE3o o primeiro), ent\xE3o um pico esp\xFArio nunca ganha\
+      \ do\n        verdadeiro.\n      * Com um access code longo (160 bits) o limiar\
+      \ pode ser bem mais baixo\n        que com 32 bits (0,9) sem aumentar os falsos\
+      \ alarmes: ver limiar_ac.\n    \"\"\"\n\n    def __init__(self, access_code=\"\
+      \", payload_len_in_bits=0, tag_key=\"\", threshold=0.6):\n        gr.basic_block.__init__(\n\
+      \            self,\n            name='Find Access Code',\n            in_sig=[np.float32],\n\
+      \            out_sig=[np.float32],\n        )\n        ac = np.array([2 * int(b)\
+      \ - 1 for b in access_code], dtype=np.float32)\n        if ac.size % 2 or payload_len_in_bits\
+      \ % 2:\n            raise ValueError('access code e payload devem ter comprimento\
+      \ par')\n        self.codes = np.stack([self._rot(ac, k) for k in range(4)])\n\
+      \        self.ac_len = ac.size\n        self.pl_len = int(payload_len_in_bits)\n\
+      \        self.frame_len = self.ac_len + self.pl_len\n        self.tag_key =\
+      \ pmt.intern(tag_key)\n        self.threshold = threshold\n        if self.pl_len\
+      \ > 0:\n            # Sob os valores padr\xE3o (payload 0) o GRC instancia o\
+      \ bloco s\xF3 para\n            # inspecionar as portas; set_output_multiple(0)\
+      \ daria erro ali.\n            self.set_output_multiple(self.pl_len)\n\n   \
+      \ @staticmethod\n    def _rot(x, k):\n        \"\"\"Aplica k rota\xE7\xF5es\
+      \ de +90\xB0 ao fluxo de LLRs (cada par de LLRs = 1 s\xEDmbolo).\"\"\"\n   \
+      \     y = x.reshape(-1, 2).copy()\n        for _ in range(k % 4):\n        \
+      \    a = y[:, 0].copy()\n            y[:, 0] = y[:, 1]\n            y[:, 1]\
+      \ = -a\n        return y.reshape(-1)\n\n    def forecast(self, noutput_items,\
+      \ ninputs):\n        return [self.frame_len] * ninputs\n\n    def general_work(self,\
+      \ input_items, output_items):\n        in0 = input_items[0]\n        out0 =\
+      \ output_items[0]\n\n        if self.pl_len <= 0:\n            return 0\n  \
+      \      if in0.size < self.frame_len or out0.size < self.pl_len:\n          \
+      \  return 0\n\n        # Busca vetorizada: testa todos os offsets PARES em que\
+      \ ainda cabe um\n        # quadro inteiro, limitada a um per\xEDodo de quadro\
+      \ por chamada.\n        last = min(in0.size - self.frame_len, self.frame_len\
+      \ - 1)\n        n_off = last // 2 + 1                          # offsets 0,\
+      \ 2, 4, ... <= last\n        x = in0[:2 * (n_off - 1) + self.ac_len]\n     \
+      \   # energia (soma de |LLR|) de cada janela, por soma acumulada\n        acum\
+      \ = np.concatenate(([0.0], np.cumsum(np.abs(x), dtype=np.float64)))\n      \
+      \  energy = (acum[self.ac_len:] - acum[:-self.ac_len])[::2][:n_off]\n      \
+      \  # correla\xE7\xE3o com as 4 rota\xE7\xF5es (np.correlate evita materializar\
+      \ as janelas)\n        corr = np.stack([np.correlate(x, c, 'valid')[::2][:n_off]\
+      \ for c in self.codes], axis=1)\n        metric = corr / np.where(energy > 0.0,\
+      \ energy, np.inf)[:, None]\n\n        melhor = metric.max(axis=1)          \
+      \          # melhor rota\xE7\xE3o em cada offset\n        i = int(np.argmax(melhor))\
+      \                     # maior pico do per\xEDodo\n        if melhor[i] < self.threshold:\n\
+      \            self.consume(0, 2 * n_off)   # descarta o que j\xE1 foi testado\
+      \ (par: mant\xE9m o alinhamento), guarda a cauda\n            return 0\n\n \
+      \       n = 2 * i                                    # in\xEDcio do quadro\n\
+      \        k = int(np.argmax(metric[i]))                # qual das 4 rota\xE7\xF5\
+      es casou\n        payload = in0[n + self.ac_len: n + self.frame_len]\n     \
+      \   out0[:self.pl_len] = self._rot(payload, -k)   # desfaz a rota\xE7\xE3o\n\
+      \        self.consume(0, n + self.frame_len)\n        self.add_item_tag(0, self.nitems_written(0),\
+      \ self.tag_key, pmt.from_long(self.pl_len))\n        return self.pl_len\n"
+    access_code: access_code
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    payload_len_in_bits: N
+    tag_key: '''quadro'''
+    threshold: limiar_ac
+  states:
+    _io_cache: "('Find Access Code', 'blk', [('access_code', \"''\"), ('payload_len_in_bits',\
+      \ '0'), ('tag_key', \"''\"), ('threshold', '0.6')], [('0', 'float', 1)], [('0',\
+      \ 'float', 1)], '\\nFind Access Code \u2014 invariante \xE0s quatro ambiguidades\
+      \ de fase da QPSK.\\n\\nProcura o access code no fluxo de LLRs correlacionando,\
+      \ em paralelo, contra\\nas quatro vers\xF5es do c\xF3digo correspondentes \xE0\
+      s rota\xE7\xF5es de 0\xB0, 90\xB0, 180\xB0 e\\n270\xB0 da constela\xE7\xE3o.\
+      \ Ao encontrar, desfaz a rota\xE7\xE3o no payload antes de\\nrepass\xE1-lo adiante,\
+      \ de modo que o Costas Loop pode travar em qualquer uma\\ndas quatro fases sem\
+      \ quebrar o enquadramento.\\n\\nDetalhes:\\n  * O quadro sempre come\xE7a num\
+      \ offset par do fluxo (2 LLRs por s\xEDmbolo, e\\n    access code e payload\
+      \ t\xEAm comprimento par), ent\xE3o s\xF3 os offsets pares\\n    s\xE3o testados.\
+      \ Isso corta pela metade as contas e os falsos alarmes, e\\n    mant\xE9m o\
+      \ alinhamento ao s\xEDmbolo: tudo que o bloco consome \xE9 par.\\n  * A m\xE9\
+      trica \xE9 normalizada pela soma de |LLR|, ent\xE3o n\xE3o depende da escala\\\
+      n    dos LLRs. Dentro de um per\xEDodo de quadro vale o MAIOR pico acima do\\\
+      n    limiar (e n\xE3o o primeiro), ent\xE3o um pico esp\xFArio nunca ganha do\\\
+      n    verdadeiro.\\n  * Com um access code longo (160 bits) o limiar pode ser\
+      \ bem mais baixo\\n    que com 32 bits (0,9) sem aumentar os falsos alarmes:\
+      \ ver limiar_ac.\\n', ['tag_key', 'threshold'])"
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1384, 2312.0]
+    rotation: 0
+    state: enabled
+- name: epy_block_1
+  id: epy_block
+  parameters:
+    _source_code: "\"\"\"\nMedidor de BLER por numeracao de quadros.\n\nO TX escreve\
+      \ um numero sequencial (0, 1, 2, ...) nos primeiros 'bits_numero'\nbits de dados\
+      \ de cada quadro (bloco 'Numerador de quadros', no TX).\nEste medidor fica na\
+      \ saida do CRC, que so deixa passar quadros corretos, e le\nesse numero. Se\
+      \ chegam os quadros 7 e 10, os quadros 8 e 9 se perderam: 2 erros.\n\nUm quadro\
+      \ so entra na conta (como certo ou como perdido) depois de ter saido\ndo receptor;\
+      \ por isso o numero de erros nunca diminui. Quadros que o receptor\nnem chegou\
+      \ a detectar tambem contam como erro.\n\nQualquer mensagem na porta 'zerar'\
+      \ recomeca a contagem.\n\"\"\"\nimport threading\nimport time\n\nimport numpy\
+      \ as np\nimport pmt\nfrom gnuradio import gr\n\n\nclass blk(gr.sync_block):\n\
+      \    \"\"\"\n    Medidor de BLER por numeracao de quadros.\n\n    Fica na saida\
+      \ do CRC (so passam quadros certos) e le o numero que o TX\n    escreveu em\
+      \ cada quadro: os numeros que faltam sao quadros perdidos.\n    A funcao resumo()\
+      \ devolve o texto mostrado no rotulo BLER.\n    Qualquer mensagem na porta 'zerar'\
+      \ recomeca a contagem.\n    \"\"\"\n\n    def __init__(self, bits_por_quadro=480,\
+      \ bits_numero=32):\n        gr.sync_block.__init__(\n            self,\n   \
+      \         name='Medidor de BLER',\n            in_sig=[np.uint8],\n        \
+      \    out_sig=None,\n        )\n        self.bits_por_quadro = int(bits_por_quadro)\n\
+      \        self.bits_numero = int(bits_numero)\n        self._modulo = 1 << self.bits_numero\n\
+      \        self._salto_max = self._modulo >> 8      # com 32 bits: 2**24 quadros\
+      \ (~6 h no ar)\n        self._pesos = 1 << np.arange(self.bits_numero - 1, -1,\
+      \ -1, dtype=np.int64)\n        self._sobra = np.zeros(0, dtype=np.uint8)   #\
+      \ pedaco de quadro que chegou incompleto\n        self._trava = threading.Lock()\
+      \              # resumo() e chamado de outra thread\n        self._zerar(None)\n\
+      \        self.message_port_register_in(pmt.intern('zerar'))\n        self.set_msg_handler(pmt.intern('zerar'),\
+      \ self._zerar)\n\n    def _zerar(self, msg):\n        with self._trava:\n  \
+      \          self.ultimo = None       # numero do ultimo quadro correto\n    \
+      \        self.n_ok = 0            # quadros corretos\n            self.n_total\
+      \ = 0         # quadros corretos + perdidos\n            self.t_ultimo = None\
+      \     # instante em que chegou o ultimo quadro correto\n            self.incoerentes\
+      \ = 0     # saltos absurdos na numeracao\n\n    def _registrar(self, numero):\n\
+      \        if self.ultimo is not None:\n            salto = (numero - self.ultimo)\
+      \ % self._modulo\n            if salto == 0:\n                return       \
+      \                # quadro repetido: ignora\n            if salto <= self._salto_max:\n\
+      \                self.n_total += salto        # (salto - 1) quadros perdidos\
+      \ + este\n                self.n_ok += 1\n                self.ultimo = numero\n\
+      \                return\n            # Salto absurdo (a numeracao voltou: o\
+      \ TX foi reiniciado).\n            # Os quadros do intervalo sao desconhecidos;\
+      \ recomeca deste.\n            self.incoerentes += 1\n        self.ultimo =\
+      \ numero\n        self.n_total += 1\n        self.n_ok += 1\n\n    def work(self,\
+      \ input_items, output_items):\n        L = self.bits_por_quadro\n        bits\
+      \ = np.concatenate((self._sobra, input_items[0]))\n        n = bits.size //\
+      \ L\n        self._sobra = bits[n * L:].copy()\n        if n:\n            cabecalhos\
+      \ = bits[:n * L].reshape(n, L)[:, :self.bits_numero]\n            numeros =\
+      \ cabecalhos.astype(np.int64) @ self._pesos\n            with self._trava:\n\
+      \                for numero in numeros.tolist():\n                    self._registrar(numero)\n\
+      \                self.t_ultimo = time.monotonic()\n        return len(input_items[0])\n\
+      \n    def resumo(self):\n        with self._trava:\n            total, ok =\
+      \ self.n_total, self.n_ok\n            t, incoerentes = self.t_ultimo, self.incoerentes\n\
+      \        if total == 0:\n            return 'aguardando quadros...'\n      \
+      \  if 2 * incoerentes > ok:\n            return 'numeracao nao confere: atualize\
+      \ o TX e clique em Zerar BLER'\n        erros = total - ok\n        texto =\
+      \ f'{erros / total:.2e}   ({erros} erros em {total} quadros)'\n        parado\
+      \ = time.monotonic() - t\n        if parado > 1.0:\n            texto += f'\
+      \   [nenhum quadro correto ha {parado:.0f} s]'\n        return texto\n"
+    affinity: ''
+    alias: ''
+    bits_numero: bits_numero
+    bits_por_quadro: bits_dados
+    comment: "BLER pelos n\xFAmeros dos\nquadros que faltam"
+    maxoutbuf: '0'
+    minoutbuf: '0'
+  states:
+    _io_cache: '(''Medidor de BLER'', ''blk'', [(''bits_por_quadro'', ''480''), (''bits_numero'',
+      ''32'')], [(''0'', ''byte'', 1), (''zerar'', ''message'', 1)], [], "\nMedidor
+      de BLER por numeracao de quadros.\n\nFica na saida do CRC (so passam quadros
+      certos) e le o numero que o TX\nescreveu em cada quadro: os numeros que faltam
+      sao quadros perdidos.\nA funcao resumo() devolve o texto mostrado no rotulo
+      BLER.\nQualquer mensagem na porta ''zerar'' recomeca a contagem.\n", [''bits_numero'',
+      ''bits_por_quadro''])'
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [2064, 2344.0]
+    rotation: 0
+    state: enabled
+- name: epy_block_2
+  id: epy_block
+  parameters:
+    _source_code: "\"\"\"\nContador (TX): n\xFAmero do quadro.\n\"\"\"\nimport numpy\
+      \ as np\nfrom gnuradio import gr\n\n\nclass blk(gr.sync_block):\n    \"\"\"\n\
+      \    Contador: 0, 1, 2, ... com 'bits' bits cada, o mais significativo primeiro.\n\
+      \n    Fica na entrada 0 do Stream Mux que monta os dados de cada quadro: o n\xFA\
+      mero\n    vai na frente dos dados, sem sobrescrever nada. O Medidor de BLER\
+      \ do RX usa\n    esse n\xFAmero para saber quais quadros se perderam.\n    \"\
+      \"\"\n\n    def __init__(self, bits=32):\n        gr.sync_block.__init__(self,\
+      \ name='Contador', in_sig=None, out_sig=[np.uint8])\n        self.bits = bits\n\
+      \        self.numero = 0                       # pr\xF3ximo n\xFAmero a sair\n\
+      \        self.set_output_multiple(bits)        # sempre h\xE1 espa\xE7o para\
+      \ um n\xFAmero inteiro\n\n    def work(self, input_items, output_items):\n \
+      \       out = output_items[0]\n        binario = format(self.numero % 2**self.bits,\
+      \ f'0{self.bits}b')   # ex.: 5 -> '000...101'\n        out[:self.bits] = [int(b)\
+      \ for b in binario]\n        self.numero += 1\n        return self.bits    \
+      \                  # um n\xFAmero (32 bits) por chamada\n"
+    affinity: ''
+    alias: ''
+    bits: bits_numero
+    comment: "N\xFAmero do quadro:\n0, 1, 2, ..."
+    maxoutbuf: '0'
+    minoutbuf: '0'
+  states:
+    _io_cache: "('Contador', 'blk', [('bits', '32')], [], [('0', 'byte', 1)], \"\\\
+      nContador: 0, 1, 2, ... com 'bits' bits cada, o mais significativo primeiro.\\\
+      n\\nFica na entrada 0 do Stream Mux que monta os dados de cada quadro: o n\xFA\
+      mero\\nvai na frente dos dados, sem sobrescrever nada. O Medidor de BLER do\
+      \ RX usa\\nesse n\xFAmero para saber quais quadros se perderam.\\n\", ['bits'])"
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [224, 1416.0]
+    rotation: 0
+    state: enabled
+- name: fec_extended_tagged_decoder_0
+  id: fec_extended_tagged_decoder
+  parameters:
+    affinity: ''
+    alias: ''
+    ann: None
+    comment: ''
+    decoder_list: PC_dec
+    lentagname: '"quadro"'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    mtu: '1500'
+    puncpat: '''11'''
+    value: fec_extended_decoder
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1600, 2304.0]
+    rotation: 0
+    state: enabled
+- name: fec_extended_tagged_encoder_0
+  id: fec_extended_tagged_encoder
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    encoder_list: PC_enc
+    lentagname: '"quadro"'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    mtu: '1500'
+    puncpat: '''11'''
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [896, 1464.0]
+    rotation: 0
+    state: enabled
+- name: fir_filter_xxx_0
+  id: fir_filter_xxx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    decim: '4'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    samp_delay: '0'
+    taps: firdes.low_pass(1.0, tx_samp_rate, 0.4*rx_samp_rate, 0.1*rx_samp_rate)
+    type: ccc
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [672, 1856.0]
+    rotation: 0
+    state: enabled
+- name: import_0
+  id: import
+  parameters:
+    alias: ''
+    comment: ''
+    imports: import numpy as np
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [184, 32.0]
+    rotation: 0
+    state: enabled
+- name: interp_fir_filter_xxx_0
+  id: interp_fir_filter_xxx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    interp: tx_sps
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    samp_delay: '0'
+    taps: tx_taps
+    type: ccc
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1608, 1464.0]
+    rotation: 0
+    state: enabled
+- name: interp_fir_filter_xxx_1
+  id: interp_fir_filter_xxx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: Filtro casado (RRC)
+    interp: '1'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    samp_delay: '0'
+    taps: rx_taps/rx_sps
+    type: ccc
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [200, 2408.0]
+    rotation: 0
+    state: enabled
+- name: nota_interface
+  id: note
+  parameters:
+    alias: ''
+    comment: "Frequ\xEAncia e ganhos (mudam com o enlace no ar),\nBLER, vaz\xE3o e\
+      \ baudrate; o bot\xE3o Zerar BLER recome\xE7a a contagem"
+    note: INTERFACE (janela Qt)
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [8, 752]
+    rotation: 0
+    state: enabled
+- name: nota_variaveis
+  id: note
+  parameters:
+    alias: ''
+    comment: "Par\xE2metros de linha de comando (R, N, tx_args, rx_args),\ntaxas,\
+      \ c\xF3digo polar e sincronismo"
+    note: "VARI\xC1VEIS"
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [8, 136]
+    rotation: 0
+    state: enabled
+- name: rx_args
+  id: parameter
+  parameters:
+    alias: ''
+    comment: ''
+    hide: none
+    label: Argumentos osmosdr do RX
+    short_id: ''
+    type: str
+    value: '''rtl=0'''
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [528, 232.0]
+    rotation: 0
+    state: enabled
+- name: tx_args
+  id: parameter
+  parameters:
+    alias: ''
+    comment: ''
+    hide: none
+    label: Argumentos osmosdr do TX
+    short_id: ''
+    type: str
+    value: '''hackrf=0'''
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [344, 232.0]
+    rotation: 0
+    state: enabled
+- name: virtual_sink_0
+  id: virtual_sink
+  parameters:
+    alias: ''
+    comment: ''
+    stream_id: tx
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [2080, 1472.0]
+    rotation: 0
+    state: enabled
+- name: virtual_sink_1
+  id: virtual_sink
+  parameters:
+    alias: ''
+    comment: ''
+    stream_id: rx
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [864, 1864.0]
+    rotation: 0
+    state: enabled
+- name: virtual_source_0
+  id: virtual_source
+  parameters:
+    alias: ''
+    comment: ''
+    stream_id: rx
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [48, 2416.0]
+    rotation: 0
+    state: enabled
+- name: virtual_source_1
+  id: virtual_source
+  parameters:
+    alias: ''
+    comment: ''
+    stream_id: tx
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [200, 1864.0]
+    rotation: 0
+    state: enabled
+- name: zerar_bler
+  id: variable_qtgui_msg_push_button
+  parameters:
+    comment: ''
+    gui_hint: 5, 1, 1, 1
+    label: Zerar BLER
+    msgName: '''pressed'''
+    relBackgroundColor: default
+    relFontColor: default
+    type: int
+    value: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1784, 2416.0]
+    rotation: 0
+    state: enabled
+
+connections:
+- [analog_agc_xx_0, '0', digital_symbol_sync_xx_0, '0']
+- [analog_random_uniform_source_x_0, '0', blocks_unpack_k_bits_bb_0, '0']
+- [blocks_multiply_const_vxx_0, '0', digital_costas_loop_cc_0, '0']
+- [blocks_multiply_const_vxx_1, '0', virtual_sink_0, '0']
+- [blocks_multiply_const_vxx_2, '0', channels_channel_model_0, '0']
+- [blocks_pack_k_bits_bb_1, '0', digital_constellation_encoder_bc_0, '0']
+- [blocks_stream_mux_0, '0', blocks_pack_k_bits_bb_1, '0']
+- [blocks_stream_mux_1, '0', blocks_stream_to_tagged_stream_0, '0']
+- [blocks_stream_to_tagged_stream_0, '0', digital_crc32_bb_0_0, '0']
+- [blocks_throttle2_1, '0', blocks_multiply_const_vxx_1, '0']
+- [blocks_unpack_k_bits_bb_0, '0', blocks_stream_mux_1, '1']
+- [blocks_unpack_k_bits_bb_0_0, '0', blocks_stream_mux_0, '0']
+- [blocks_vector_source_x_0, '0', blocks_unpack_k_bits_bb_0_0, '0']
+- [channels_channel_model_0, '0', fir_filter_xxx_0, '0']
+- [digital_constellation_encoder_bc_0, '0', interp_fir_filter_xxx_0, '0']
+- [digital_constellation_soft_decoder_cf_0, '0', epy_block_0_0, '0']
+- [digital_costas_loop_cc_0, '0', blocks_probe_rate_0, '0']
+- [digital_costas_loop_cc_0, '0', digital_constellation_soft_decoder_cf_0, '0']
+- [digital_crc32_bb_0, '0', blocks_probe_rate_0_1, '0']
+- [digital_crc32_bb_0, '0', epy_block_1, '0']
+- [digital_crc32_bb_0_0, '0', fec_extended_tagged_encoder_0, '0']
+- [digital_symbol_sync_xx_0, '0', blocks_multiply_const_vxx_0, '0']
+- [epy_block_0_0, '0', fec_extended_tagged_decoder_0, '0']
+- [epy_block_2, '0', blocks_stream_mux_1, '0']
+- [fec_extended_tagged_decoder_0, '0', digital_crc32_bb_0, '0']
+- [fec_extended_tagged_encoder_0, '0', blocks_stream_mux_0, '1']
+- [fir_filter_xxx_0, '0', virtual_sink_1, '0']
+- [interp_fir_filter_xxx_0, '0', blocks_throttle2_1, '0']
+- [interp_fir_filter_xxx_1, '0', analog_agc_xx_0, '0']
+- [virtual_source_0, '0', blocks_probe_rate_0_0, '0']
+- [virtual_source_0, '0', interp_fir_filter_xxx_1, '0']
+- [virtual_source_1, '0', blocks_multiply_const_vxx_2, '0']
+- [zerar_bler, pressed, epy_block_1, zerar]
+
+metadata:
+  file_format: 1
+  grc_version: 3.10.12.0
