@@ -5,7 +5,7 @@
 # SPDX-License-Identifier: GPL-3.0
 #
 # GNU Radio Python Flow Graph
-# Title: QPSK - 5G (simulacao: TX -> canal -> RX)
+# Title: QPSK - 5G, numero do quadro inserido (Contador) - simulacao em terminal
 # GNU Radio version: 3.10.12.0
 #
 # Uso:
@@ -316,11 +316,16 @@ def validar_codigo(N, K, bits_numero=32):
 
 class qpsk_5g_sim(gr.top_block):
 
-    def __init__(self, N=1024, K=512):
+    def __init__(self, N=1024, R='1/2', rx_args='rtl=0', tx_args='hackrf=0', K=None):
         gr.top_block.__init__(self, "QPSK - 5G (simulacao)", catch_exceptions=True)
+        N = int(N)
+        if K is None:                     # o varredura.py passa K; o resto passa R
+            K = round((fracao(R) if isinstance(R, str) else R) * N)
         validar_codigo(N, K)
         validar_access_code(ACCESS_CODE)
         self.flowgraph_started = threading.Event()
+        self.rx_args = rx_args            # so informativos: nao ha radio
+        self.tx_args = tx_args
 
         ##################################################
         # Variables
@@ -342,7 +347,9 @@ class qpsk_5g_sim(gr.top_block):
         self.rx_rrc_taps = rx_rrc_taps = firdes.root_raised_cosine(rx_sps, rx_samp_rate, baud_rate, 0.25, (11*rx_sps))
         self.tx_taps = tx_taps = np.array(tx_rrc_taps)
         self.rx_taps = rx_taps = np.array(rx_rrc_taps)
+        self.access_code_hex = access_code_hex = ACCESS_CODE_HEX
         self.access_code = access_code = ACCESS_CODE
+        self.limiar_ac = limiar_ac = LIMIAR_AC
         self.sync_len = sync_len = len(access_code)       # 160 bits
         self.bits_numero = bits_numero = 32   # numero do quadro, no inicio dos dados de cada quadro
         self.qpsk = qpsk = digital.constellation_qpsk().base()
@@ -356,6 +363,8 @@ class qpsk_5g_sim(gr.top_block):
         self.samp_rate_probe = samp_rate_probe = 0
         self.baud_rate_probe = baud_rate_probe = 0
         self.bler_probe = bler_probe = 'aguardando quadros...'
+        self.info_codigo = info_codigo = (f'N = {N}, K = {K}, R = {R:.3f}, {bits_dados} bits uteis/quadro, '
+                                          f'vazao teorica = {bit_rate * bits_dados / (N + sync_len):,.0f} bit/s')
         self.PC_enc = PC_enc = fec.polar_encoder.make(N,K, frozen_pos, frozen_val, False)
         self.PC_dec = PC_dec = fec.polar_decoder_sc.make(N,K, frozen_pos, frozen_val)
 
@@ -448,7 +457,7 @@ class qpsk_5g_sim(gr.top_block):
         self.blocks_multiply_const_vxx_0 = blocks.multiply_const_cc(0.5)
         self.digital_costas_loop_cc_0 = digital.costas_loop_cc((2*np.pi/200), 4, False)
         self.digital_constellation_soft_decoder_cf_0 = digital.constellation_soft_decoder_cf(self.qpsk, -1)
-        self.epy_block_0_0 = epy_block_0_0.blk(access_code=self.access_code, payload_len_in_bits=self.N, tag_key="quadro", threshold=LIMIAR_AC)
+        self.epy_block_0_0 = epy_block_0_0.blk(access_code=self.access_code, payload_len_in_bits=self.N, tag_key="quadro", threshold=self.limiar_ac)
         self.fec_extended_tagged_decoder_0 = fec.extended_tagged_decoder(decoder_obj_list=self.PC_dec, ann=None, puncpat='11', integration_period=10000, lentagname="quadro", mtu=1500)
         self.digital_crc32_bb_0 = digital.crc32_bb(True, "quadro", False)
 
@@ -620,6 +629,25 @@ class qpsk_5g_sim(gr.top_block):
         self.access_code = access_code
         self.set_sync_len(len(self.access_code))
 
+    def get_access_code_hex(self):
+        return self.access_code_hex
+
+    def get_limiar_ac(self):
+        return self.limiar_ac
+
+    def set_limiar_ac(self, limiar_ac):
+        self.limiar_ac = limiar_ac
+        self.epy_block_0_0.threshold = self.limiar_ac
+
+    def get_info_codigo(self):
+        return self.info_codigo
+
+    def get_rx_args(self):
+        return self.rx_args
+
+    def get_tx_args(self):
+        return self.tx_args
+
     def get_sync_len(self):
         return self.sync_len
 
@@ -729,6 +757,8 @@ def ler_args(argv=None):
                         help='ganho IF do TX (padrao do flowgraph: 40)')
     parser.add_argument('--rfrxgain', type=eng_float, default=None, metavar='dB',
                         help='ganho RF do RX (padrao do flowgraph: 3.7)')
+    parser.add_argument('--rx-args', default='rtl=0', help='sem efeito na simulacao')
+    parser.add_argument('--tx-args', default='hackrf=0', help='sem efeito na simulacao')
     return parser.parse_args(argv)
 
 
@@ -854,7 +884,7 @@ def main(top_block_cls=qpsk_5g_sim, options=None):
         validar_codigo(N, K)
     except ValueError as e:
         sys.exit(f'erro: {e}')
-    tb = top_block_cls(N=N, K=K)
+    tb = top_block_cls(N=N, K=K, rx_args=options.rx_args, tx_args=options.tx_args)
 
     def sig_handler(sig=None, frame=None):
         tb.stop()
@@ -879,7 +909,7 @@ def main(top_block_cls=qpsk_5g_sim, options=None):
     vazao_teorica = tb.bit_rate * tb.bits_dados / (tb.N + tb.sync_len)
     print(f'Codigo polar: N = {tb.N}, K = {tb.K}, R = {tb.R:.3f}   '
           f'({tb.bits_dados} bits uteis/quadro, vazao teorica = {vazao_teorica:,.0f} bit/s)')
-    print(f'Access code: {tb.sync_len} bits ({ACCESS_CODE_HEX}), limiar de deteccao = {LIMIAR_AC}')
+    print(f'Access code: {tb.sync_len} bits ({ACCESS_CODE_HEX}), limiar de deteccao = {tb.limiar_ac}')
     print('Canal: ' + ', '.join(f'{n} = {getattr(tb, "get_" + n)()}' for n in FATORES))
     print('Para mudar com a simulacao rodando, digite por exemplo: ' + FATORES[0] + ' <valor>')
     print('reset zera a BLER   |   clear limpa o terminal   |   setas cima/baixo: historico')

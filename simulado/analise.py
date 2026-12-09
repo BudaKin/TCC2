@@ -18,17 +18,15 @@ Sem R variando, cada CSV é uma curva de cor própria em todos os quadros, com o
 O que não varia vai no título. Funciona com CSVs antigos (sem N, K e R) e novos.
 
 Saídas (só imagens, em --saida), um arquivo para o BLER e outro para a vazão:
-  <prefixo>_ic.png          BLER x eixo x, faixa completa
-  <prefixo>_ic_zoom.png     BLER, só o intervalo em que ele realmente varia (detectado sozinho)
-  <prefixo>_vazao.png       vazão x eixo x, faixa completa
-  <prefixo>_vazao_zoom.png  vazão, no mesmo intervalo do zoom
+  <prefixo>_ic.png     BLER x eixo x (pontos com 0 erros não são plotados)
+  <prefixo>_vazao.png  vazão x eixo x
 O prefixo é o nome do CSV (se for um só) ou 'comparacao' (se forem vários).
 O resumo de cada CSV (pontos operacionais, melhor ponto...) só é impresso no terminal.
 
 Exemplos:
   python analise.py resultado_2210.csv
   python analise.py resultado_2210.csv resultado_22101.csv --rotulo 2210=manhã --rotulo 22101=tarde
-  python analise.py resultado_2210.csv --x iftxgain --paineis rfrxgain --faixa 10,30
+  python analise.py resultado_2210.csv --x iftxgain --paineis rfrxgain
 """
 import argparse
 from pathlib import Path
@@ -38,7 +36,6 @@ import numpy as np
 import pandas as pd
 from matplotlib.lines import Line2D
 
-PISO = 1e-5  # BLER = 0 não aparece em escala log; plota como este piso
 MARCAS = "o^sDvP*X"
 LINHAS = ["-", "--", ":", "-."]   # distinguem os CSVs quando a cor é do R
 VARIAVEIS = ["R", "iftxgain", "rftxgain", "rfrxgain", "freq"]   # o que a varredura pode variar
@@ -234,25 +231,6 @@ def montar_layout(dfs, x, pvars, series, extras_csv):
             "variar_linha": cor_por_R and len(estilos) > 1}
 
 
-def intervalo_transicao(curvas):
-    """Faixa do eixo x em que o BLER sai do patamar de falha (~1) e chega ao de zero erros.
-
-    Por curva, considera 'em transição' os pontos cujo IC de Wilson está acima do piso e
-    abaixo de 99%, mais um ponto vizinho de cada lado; devolve a união entre todas as
-    curvas. None se nenhuma curva transita.
-    """
-    lo, hi = np.inf, -np.inf
-    for c in curvas:
-        l, h = wilson(c["g"].erros.values, c["g"].quadros.values)
-        idx = np.where((l > PISO) & (h < 0.99))[0]
-        if not len(idx):
-            continue
-        xs = c["xs"].values
-        lo = min(lo, xs[max(idx[0] - 1, 0)])
-        hi = max(hi, xs[min(idx[-1] + 1, len(xs) - 1)])
-    return (lo, hi) if lo < hi else None
-
-
 # ---------------------------------------------------------------- gráfico
 
 def cor(k, n):
@@ -260,7 +238,7 @@ def cor(k, n):
     return plt.get_cmap(mapa)(k % tam)
 
 
-def grafico(layout, x, limiar, metrica="bler", xlim=None, fixos="", extra=""):
+def grafico(layout, x, limiar, metrica="bler", fixos=""):
     """Um quadro por célula do layout; faixa = IC 95% de Wilson."""
     nl, nc, celulas = layout["nl"], layout["nc"], layout["celulas"]
     legenda, n_cores = layout["legenda"], layout["n_cores"]
@@ -275,6 +253,15 @@ def grafico(layout, x, limiar, metrica="bler", xlim=None, fixos="", extra=""):
         tam = (min(max(3.2 * nc, 7.5), 28), max(2.6 * nl, 5) + 0.5 + 0.25 * linhas_leg)
     fig, ax = plt.subplots(nl, nc, figsize=tam, squeeze=False, sharex=True, sharey=True)
 
+    # fundo do eixo do BLER: abaixo do menor limite do IC entre os pontos com erro
+    minimos = [limiar]
+    for cel in celulas:
+        for cv in cel["curvas"]:
+            g = cv["g"][cv["g"].erros > 0]
+            if len(g):
+                minimos.append(wilson(g.erros.values, g.quadros.values)[0].min())
+    fundo = min(minimos) / 2
+
     usadas = set()
     for cel in celulas:
         if not cel["curvas"]:
@@ -286,15 +273,17 @@ def grafico(layout, x, limiar, metrica="bler", xlim=None, fixos="", extra=""):
             lo, hi = wilson(g.erros.values, g.quadros.values)
             col, marca, ls = cor(cv["cor"], n_cores), MARCAS[cv["estilo"] % len(MARCAS)], linha(cv["estilo"])
             if metrica == "bler":
-                a.fill_between(xs, np.clip(lo, PISO, 1), np.clip(hi, PISO, 1), color=col, alpha=0.2)
-                a.plot(xs, g.bler.clip(lower=PISO), marker=marca, ms=4, color=col, ls=ls)
+                com_erro = g.erros > 0     # com 0 erros o ponto vira NaN e não é desenhado
+                a.fill_between(xs, np.where(com_erro, lo, np.nan), np.where(com_erro, hi, np.nan),
+                               color=col, alpha=0.2)
+                a.plot(xs, g.bler.where(com_erro), marker=marca, ms=4, color=col, ls=ls)
             else:
                 nominal = g["_nominal"].values / 1e3   # próprio de cada R (muda com a taxa)
                 a.fill_between(xs, nominal * (1 - hi), nominal * (1 - lo), color=col, alpha=0.2)
                 a.plot(xs, g.vazao_bps / 1e3, marker=marca, ms=4, color=col, ls=ls)
         if metrica == "bler":
             a.set_yscale("log")
-            a.set_ylim(PISO / 2, 2)
+            a.set_ylim(fundo, 2)
             a.axhline(limiar, color="k", ls="--", lw=0.7)
         a.set_title(cel["titulo"], fontsize=9)
         a.grid(alpha=0.3)
@@ -304,16 +293,15 @@ def grafico(layout, x, limiar, metrica="bler", xlim=None, fixos="", extra=""):
         # com os dados do primeiro quadro.
         ax[min(usadas)].set_ylim(bottom=0)
     valores = sorted({v for cel in celulas for cv in cel["curvas"] for v in cv["xs"]})
-    if xlim:
-        valores = [v for v in valores if xlim[0] <= v <= xlim[1]]
+    # o eixo x mostra toda a faixa medida, inclusive onde não houve erro
+    margem = 0.05 * (valores[-1] - valores[0]) or 1
     for r in range(nl):
         for c in range(nc):
             a = ax[r, c]
             if (r, c) not in usadas:
                 a.axis("off")
                 continue
-            if xlim:
-                a.set_xlim(*xlim)
+            a.set_xlim(valores[0] - margem, valores[-1] + margem)
             if len(valores) <= 14:
                 a.set_xticks(valores)
             if not any(rr > r and cc == c for rr, cc in usadas):    # último quadro visível da coluna
@@ -323,10 +311,10 @@ def grafico(layout, x, limiar, metrica="bler", xlim=None, fixos="", extra=""):
                 a.set_ylabel("BLER" if metrica == "bler" else "Vazão (kbps)", fontsize=8)
 
     if metrica == "bler":
-        tit = f"BLER com IC 95% Wilson (BLER 0 plotado em {PISO:g}; tracejado = limiar)"
+        tit = "BLER com IC 95% Wilson (pontos com 0 erros omitidos; tracejado = limiar)"
     else:
         tit = "Vazão com IC 95% Wilson do BLER convertido em vazão"
-    tit += extra + (f"\nfixos: {fixos}" if fixos else "")
+    tit += (f"\nfixos: {fixos}" if fixos else "")
     fig.suptitle(tit, fontsize=10)
     fig.legend(handles=[Line2D([], [], color=cor(kc, n_cores), marker=MARCAS[ke % len(MARCAS)],
                                ls=linha(ke), label=t) for t, kc, ke in legenda],
@@ -367,9 +355,6 @@ def main():
                         "vira cor; para o R virar quadro, cite-o aqui)")
     p.add_argument("--limiar", type=float, default=0.01,
                    help="BLER abaixo da qual o enlace é 'operacional' (padrão: 0.01)")
-    p.add_argument("--faixa", metavar="MIN,MAX",
-                   help="usa esta faixa do eixo x (na unidade dele, ex.: dB) no gráfico de zoom, "
-                        "em vez da detectada automaticamente")
     p.add_argument("--vazao", action="store_true", help=argparse.SUPPRESS)   # antigo: agora sempre gera
     p.add_argument("--rotulo", action="append", default=[], metavar="CHAVE=TEXTO",
                    help="nome na legenda para o CSV cujo nome termina em CHAVE (repetível)")
@@ -381,14 +366,6 @@ def main():
             p.error(f"--rotulo precisa do formato CHAVE=TEXTO (recebido: {r!r})")
         chave, texto = r.split("=", 1)
         ROTULOS[chave] = texto
-
-    faixa = None
-    if a.faixa:
-        try:
-            faixa = tuple(float(v) for v in a.faixa.split(","))
-            assert len(faixa) == 2 and faixa[0] < faixa[1]
-        except (ValueError, AssertionError):
-            p.error(f"--faixa precisa do formato MIN,MAX com MIN < MAX (recebido: {a.faixa!r})")
 
     dfs = carregar(a.csvs)
     varia = variaveis_que_variam(dfs)
@@ -443,36 +420,15 @@ def main():
             print(f"melhor ponto: {pt} -> BLER={m.bler:.2e}, vazão={m.vazao_bps:.0f} bps")
         print(resumo(df, x, resto, a.limiar).to_string(index=False, float_format=lambda v: f"{v:.3g}"))
 
-    curvas = [cv for cel in layout["celulas"] for cv in cel["curvas"]]   # todas, para achar o zoom
     prefixo = next(iter(dfs)) if len(dfs) == 1 else "comparacao"
-    metricas = ["bler", "vazao"]
-
-    zoom = faixa or intervalo_transicao(curvas)
-    if zoom:
-        m = 0.05 * (zoom[1] - zoom[0])
-        xlim = (zoom[0] - m, zoom[1] + m)
-        origem = "informada" if faixa else "detectada"
-        print(f"\nIntervalo de zoom ({origem}): {zoom[0]:g} a {zoom[1]:g}")
-    else:
-        xlim = None
-        print("\n(zoom pulado: nenhuma curva tem transição de BLER)")
-
     gerados = []
-    for met in metricas:
-        base = f"{prefixo}_{'ic' if met == 'bler' else met}"
+    for met in ["bler", "vazao"]:
+        nome_arq = f"{prefixo}_{'ic' if met == 'bler' else met}.png"
         fig = grafico(layout, x, a.limiar, met, fixos=fixos)
-        fig.savefig(saida / f"{base}.png", dpi=150)
-        gerados.append(f"{base}.png")
-        figs = [fig]
-        if xlim:
-            fz = grafico(layout, x, a.limiar, met, xlim, fixos=fixos,
-                         extra=f"\nzoom: {x} de {zoom[0]:g} a {zoom[1]:g}")
-            fz.savefig(saida / f"{base}_zoom.png", dpi=150)
-            gerados.append(f"{base}_zoom.png")
-            figs.append(fz)
+        fig.savefig(saida / nome_arq, dpi=150)
+        gerados.append(nome_arq)
         if not a.mostrar:
-            for f in figs:
-                plt.close(f)
+            plt.close(fig)
 
     print(f"\nGráficos salvos em {saida}/:")
     for nome_arq in gerados:

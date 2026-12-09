@@ -1014,7 +1014,7 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [1928, 1848.0]
+    coordinate: [1928, 1856.0]
     rotation: 0
     state: enabled
 - name: digital_crc32_bb_0_0
@@ -1239,7 +1239,7 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [2152, 1872.0]
+    coordinate: [2152, 1880.0]
     rotation: 0
     state: enabled
 - name: epy_block_2
@@ -1296,7 +1296,7 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [1704, 1832.0]
+    coordinate: [1704, 1840.0]
     rotation: 0
     state: enabled
 - name: fec_extended_tagged_encoder_0
@@ -2064,7 +2064,7 @@ blocks:
     bus_sink: false
     bus_source: false
     bus_structure: null
-    coordinate: [1896, 1936.0]
+    coordinate: [1896, 1968.0]
     rotation: 0
     state: enabled
 

@@ -1,4 +1,4 @@
-N,K,R,rftxgain,rf_gain,freq,iftxgain,amostras,quadros,erros,bler,vazao_bps,baud_rate,rajadas,maior_rajada
+N,K,R,rftxgain,rfrxgain,freq,iftxgain,amostras,quadros,erros,bler,vazao_bps,baud_rate,rajadas,maior_rajada
 1024,341,0.333,0,3.7,670000000.0,32,9997597728,2814639,0,0.0,208783.8,400007.1,0,0
 1024,341,0.333,0,3.7,670000000.0,31,9997597728,2814639,2,7.10570698409281e-07,208783.6,400020.3,2,1
 1024,341,0.333,0,3.7,670000000.0,30,9997597728,2814639,49,1.740898211102738e-05,208780.1,400020.2,49,1
