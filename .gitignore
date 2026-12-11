@@ -279,9 +279,24 @@ $RECYCLE.BIN/
 *.lnk
 
 # Ignora todo o conteúdo dentro do diretório GNUR
-GNUR/*
+sdr/*
+simulado/*
 
 # Exceções apenas para os arquivos importantes do diretório GNUR
+!sdr/csv/*
+!sdr/usados_tcc/*
+!sdr/analise.py
+!sdr/varredura.py
+!sdr/qpsk_5g_hw.py
+!sdr/qpsk_5g_hw.grc
+
+!simulado/csv/*
+!simulado/usados_tcc/*
+!sdr/analise.py
+!sdr/varredura.py
+!sdr/qpsk_5g_sim.py
+!sdr/qpsk_5g_sim.grc
+
 !GNUR/alice.txt
 !GNUR/5gqpsk.grc
 !GNUR/5gqpsk-ber.grc
@@ -293,21 +308,5 @@ GNUR/BLER_Vazao/*
 
 !GNUR/BER/
 GNUR/BER/*
-
-!GNUR/BLER_Vazao/rx_5g.grc
-!GNUR/BLER_Vazao/tx_5g.grc
-
-!GNUR/BLER_Vazao/loopback
-!GNUR/BLER_Vazao/sdr
-
-!GNUR/BER/rx_BER.grc
-!GNUR/BER/tx_BER.grc
-
-!GNUR/BER/comparador.py
-!GNUR/BER/loopback.py
-!GNUR/BER/run.py
-
-!GNUR/BER/Scripts/
-!GNUR/BLER_Vazao/Scripts/
 
 # End of https://www.toptal.com/developers/gitignore/api/python,venv,octave,linux,windows,visualstudiocode

@@ -9,6 +9,7 @@ ganhos roda inteira para o primeiro R, depois para o segundo, e assim por diante
 criação do flowgraph, então a cada troca ele é derrubado e criado de novo.
 --N e --amostras valem para a varredura inteira.
 
+
 Variáveis varridas (todas ajustadas com a simulação rodando): --iftx (ganho IF do TX, 0 a 47 dB),
 --rftx (ganho RF do TX, 0 a 14 dB), --rfrx (ganho RF do RX, 0 a 49.6 dB) e --noise (tensão de ruído do
 Channel Model, 0 ou mais). Valores fora desses limites são trocados pelo limite mais próximo.
