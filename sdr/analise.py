@@ -1,33 +1,5 @@
 #!/usr/bin/env python3
-"""Analisa CSVs da varredura de hardware (varredura_hw.py): BLER e vazão com IC de Wilson (95%).
 
-Eixo x: detectado sozinho. Entre iftxgain, rfrxgain, freq e rftxgain, é a variável com mais valores
-distintos dentro de um CSV (o R só vira eixo se nada mais variar). --x força.
-
-Taxa do código (R): é sempre uma cor. Cada rate vira uma linha de pontos de cor diferente dentro de
-cada quadro; com vários CSVs, o CSV é distinguido pelo marcador e pelo tipo de linha. O R só vira
-quadro se for pedido em --paineis.
-
-Quadros: dependem de quantas variáveis (fora o R) variam além do eixo x, ordenadas por nº de valores,
-da que tem mais para a que tem menos (--paineis escolhe outra ordem):
-  nenhuma     -> 1 quadro
-  1 (A)       -> 1 quadro por valor de A (em linhas de até 5)
-  2 (A, B)    -> grade X x Y: X colunas = valores de A, Y linhas = valores de B
-  3 ou mais   -> a grade acima, e as variáveis que sobram viram curvas (marcadores diferentes)
-Sem R variando, cada CSV é uma curva de cor própria em todos os quadros, com o nome na legenda.
-O que não varia vai no título. Funciona com CSVs antigos (sem N, K e R) e novos.
-
-Saídas (só imagens, em --saida), um arquivo para o BLER e outro para a vazão:
-  <prefixo>_ic.png     BLER x eixo x (pontos com 0 erros não são plotados)
-  <prefixo>_vazao.png  vazão x eixo x
-O prefixo é o nome do CSV (se for um só) ou 'comparacao' (se forem vários).
-O resumo de cada CSV (pontos operacionais, melhor ponto...) só é impresso no terminal.
-
-Exemplos:
-  python analise.py resultado_2210.csv
-  python analise.py resultado_2210.csv resultado_22101.csv --rotulo 2210=manhã --rotulo 22101=tarde
-  python analise.py resultado_2210.csv --x iftxgain --paineis rfrxgain
-"""
 import argparse
 from pathlib import Path
 

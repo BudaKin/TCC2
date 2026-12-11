@@ -1,48 +1,5 @@
 #!/usr/bin/env python3
-"""Varredura da simulação QPSK 5G (qpsk_5g_sim.py). Grava BLER e vazão em CSV.
-Cada variável aceita INICIO FIM PASSO (varre) ou VALOR (fixa). Começa do melhor enlace (maior ganho,
-menor ruído). Exemplo:
-  python3 varredura_sim.py --iftx 0 45 5 --rftx 14 --rfrx 0 50 10 --noise 50 -o saida.csv
-O --R (taxa do código polar K/N, aceita 0.5 ou 1/2) segue a mesma regra: VALOR fixa, INICIO FIM PASSO varre
-(padrão: --R 1/3 2/3 1/6, ou seja, 1/3, 1/2 e 2/3; --R 0.1 0.9 0.1 varre de 0,1 a 0,9). A varredura de
-ganhos roda inteira para o primeiro R, depois para o segundo, e assim por diante. O R só se define na
-criação do flowgraph, então a cada troca ele é derrubado e criado de novo.
---N e --amostras valem para a varredura inteira.
 
-
-Variáveis varridas (todas ajustadas com a simulação rodando): --iftx (ganho IF do TX, 0 a 47 dB),
---rftx (ganho RF do TX, 0 a 14 dB), --rfrx (ganho RF do RX, 0 a 49.6 dB) e --noise (tensão de ruído do
-Channel Model, 0 ou mais). Valores fora desses limites são trocados pelo limite mais próximo.
-
-Como a BLER é medida: o TX numera os quadros (bloco 'Contador' do qpsk_5g_sim.py). Em cada ponto,
-depois do descarte, o script anota o número do próximo quadro que o TX vai gerar (A) e mede exatamente
-os quadros A, A+1, ..., A+N-1. Cada um deles ou sai certo do CRC no RX ou conta como erro. Nada é
-estimado pelo tempo: perdas no começo, no meio ou no fim da janela entram na conta do mesmo jeito.
-Precisa do qpsk_5g_sim.py (mesma pasta).
-
-Antes de varrer, o script espera o enlace subir: só começa quando os primeiros quadros certos saírem
-do CRC (até --espera segundos). Esses quadros também servem para medir o atraso TX->RX.
-Essa espera é feita com ruído 0 (RUIDO_PARTIDA), para o receptor travar mesmo que o ruído pedido seja
-alto. Logo depois (medido o atraso), o ruído passa ao valor do primeiro ponto, e só então a varredura
-começa. O ruído muda uma única vez por taxa R; nos pontos seguintes segue a varredura normal.
-
-Velocidade: o qpsk_5g_sim.py não tem Throttle, então a simulação roda o mais rápido que a CPU deixar
-(não em tempo real). O script mede o ritmo real (amostras/s que chegam ao RX) durante o aquecimento e
-o atualiza a cada ponto, e usa nas estimativas de tempo e no painel; o tempo estimado do começo vale
-só depois do aquecimento. A vazão no CSV continua em tempo nominal (como se a simulação rodasse em
-tempo real), comparável à da varredura de hardware.
-
-Num terminal, o progresso fica num painel fixo no rodapé (ponto atual, fase, quadros e erros da
-medição em andamento, tempo decorrido e restante); as mensagens rolam acima dele. --sem-painel desliga.
-
-Arquivo de saída: sem -o, o nome é resultado_sim_DDMM.csv (DD = dia, MM = mês) no 1º teste do dia e
-resultado_sim_DDMM1.csv, resultado_sim_DDMM2.csv... nos seguintes. Com -o, usa o nome dado.
-
-Colunas do CSV: N, K e R do código polar; as variáveis do ponto (rftxgain, rfrxgain, noise_v, iftxgain);
-amostras (duração da janela, em amostras do RX); quadros (N); erros; bler; vazao_bps (bits certos por
-segundo, em tempo nominal); baud_rate (taxa de amostras entregue ao RX / sps, em tempo REAL: só confere a
-velocidade da simulação, não o enlace); rajadas (quantas sequências de quadros perdidos); maior_rajada
-(a mais longa, em quadros)."""
 import argparse, csv, datetime, gc, math, re, shutil, sys, threading, time
 from pathlib import Path
 

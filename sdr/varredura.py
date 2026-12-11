@@ -1,32 +1,4 @@
 #!/usr/bin/env python3
-"""Varredura do link HackRF -> RTL-SDR. Grava BLER e vazão em CSV.
-Cada variável aceita INICIO FIM PASSO (varre) ou VALOR (fixa). Começa do maior ganho. Exemplo:
-  python3 varredura.py --iftx 0 45 5 --rftx 14 --rfrx 0 50 10 -o saida.csv
-O --R (taxa do código polar K/N, aceita 0.5 ou 1/2) segue a mesma regra: VALOR fixa, INICIO FIM PASSO varre
-(padrão: --R 1/3 2/3 1/6, ou seja, 1/3, 1/2 e 2/3; --R 0.1 0.9 0.1 varre de 0,1 a 0,9). A varredura de
-ganhos roda inteira para o primeiro R, depois para o segundo, e assim por diante. O R só se define na
-criação do flowgraph, então a cada troca ele é derrubado (soltando HackRF e RTL-SDR) e criado de novo.
---N e --amostras valem para a varredura inteira.
-
-Como a BLER é medida: o TX numera os quadros (bloco 'Contador' do qpsk_5g_hw.py).
-Em cada ponto, depois do descarte, o script anota o número do próximo quadro que o TX vai gerar
-(A) e mede exatamente os quadros A, A+1, ..., A+N-1. Cada um deles ou sai certo do CRC no RX ou
-conta como erro. Nada é estimado pelo tempo: perdas no começo, no meio ou no fim da janela entram
-na conta do mesmo jeito. Precisa do qpsk_5g_hw.py com a numeração de quadros (mesma pasta).
-
-Antes de varrer, o script espera o enlace subir: só começa quando os primeiros quadros certos saírem
-do CRC (até --espera segundos). Esses quadros também servem para medir o atraso TX->RX.
-
-Num terminal, o progresso fica num painel fixo no rodapé (ponto atual, fase, quadros e erros da
-medição em andamento, tempo decorrido e restante); as mensagens rolam acima dele. --sem-painel desliga.
-
-Arquivo de saída: sem -o, o nome é resultado_DDMM.csv (DD = dia, MM = mês) no 1º teste do dia e
-resultado_DDMM1.csv, resultado_DDMM2.csv... nos seguintes (ex.: 2210, 22101, 22102). Com -o, usa o nome dado.
-
-Colunas do CSV: N, K e R do código polar; os ganhos do ponto; amostras (duração da janela, em amostras do RTL-SDR);
-quadros (N); erros; bler; vazao_bps (bits certos por segundo); baud_rate (taxa de amostras
-entregue pelo RTL-SDR / sps: só confere o RTL, não o enlace); rajadas (quantas sequências de
-quadros perdidos); maior_rajada (a mais longa, em quadros)."""
 import argparse, csv, datetime, gc, re, shutil, sys, threading, time
 from pathlib import Path
 

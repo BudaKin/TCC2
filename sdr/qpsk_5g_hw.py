@@ -8,21 +8,7 @@
 # Title: QPSK - 5G (TX HackRF e/ou RX RTL-SDR)
 # GNU Radio version: 3.10.12.0
 #
-# Uso:
-#   python3 qpsk_5g_hw.py --modo tx        # so transmite (HackRF)
-#   python3 qpsk_5g_hw.py --modo rx        # so recebe (RTL-SDR)
-#   python3 qpsk_5g_hw.py                  # os dois no mesmo computador (tx+rx)
-#   python3 qpsk_5g_hw.py --R 1/3          # muda a taxa do codigo (padrao 1/2)
-#   python3 qpsk_5g_hw.py --R 3/4 --N 512  # taxa e tamanho do bloco polar
-#
-# Importante: TX e RX precisam rodar esta mesma versao do script. O TX numera
-# os quadros (bloco Contador, que escreve o numero na FRENTE dos dados, sem
-# sobrescrever nada) e o medidor de BLER do RX usa essa numeracao. O mesmo vale
-# para --R e --N: TX e RX precisam usar valores IGUAIS, senao o RX nao decodifica.
-#
-# Access code: 160 bits (5x os 32 bits da versao anterior), definido uma unica
-# vez em ACCESS_CODE_HEX. Esta versao NAO e compativel com TX/RX da versao de
-# 32 bits: os dois lados precisam ser atualizados.
+
 
 from gnuradio import analog
 from gnuradio import blocks
